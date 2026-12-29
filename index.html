@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIR ATELIER — Barber Shop</title>
+<style>
+body{margin:0;font-family:Georgia,serif;background:#0d0b09;color:#f3ead9}
+header{padding:70px 24px 50px;text-align:center;background:radial-gradient(circle at 50% 0,#4a3517,#0d0b09 70%)}
+h1{letter-spacing:.25em;font-size:34px;margin:0}
+.gold{color:#c9a45c}
+section{padding:28px 22px;max-width:640px;margin:auto}
+.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #333}
+.btn{display:block;text-align:center;background:#c9a45c;color:#111;padding:16px;border-radius:12px;text-decoration:none;font-weight:700;margin:12px 0;border:0;width:100%;font-size:17px;box-sizing:border-box}
+.bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:12px;background:#14110d}
+.bar a,.bar button{flex:1}
+.opt{display:block;width:100%;text-align:left;background:#1c1813;color:#f3ead9;border:1px solid #444;border-radius:12px;padding:16px;margin:10px 0;font-size:16px}
+.opt.sel{border-color:#c9a45c;background:#2a2113}
+input{width:100%;padding:15px;margin:8px 0;border-radius:10px;border:1px solid #444;background:#1c1813;color:#fff;box-sizing:border-box;font-size:16px}
+#resa{display:none;padding-bottom:110px}
+</style>
+</head>
+<body>
+<div id="home">
+<header>
+<p class="gold">BARBER SHOP</p>
+<h1>NOIR<br>ATELIER</h1>
+<p>La précision, dans chaque détail.</p>
+<a class="btn" href="tel:+33667162329">Appeler le 06 67 16 23 29</a>
+</header>
+<section><h2 class="gold">Prestations</h2><div id="list"></div></section>
+<section><h2 class="gold">Horaires</h2>
+<p>Lundi : fermé<br>Mardi - Vendredi : 10h - 19h<br>Samedi : 9h - 18h<br>Dimanche : 10h - 16h</p>
+<p>12 Rue des Artisans, 75000 Paris</p></section>
+<div style="height:90px"></div>
+</div>
+<section id="resa"><h2 class="gold" id="stepTitle"></h2><div id="stepBody"></div>
+<button class="btn" id="next">Continuer</button>
+<button class="opt" id="back">Retour</button></section>
+<div class="bar">
+<a class="btn" href="tel:+33667162329">Appeler</a>
+<button class="btn" onclick="start()">Réserver</button>
+</div>
+<script>
+const P=[["Coupe signature",25,"45 min"],["Dégradé américain",22,"40 min"],["Taille de barbe",15,"30 min"],["Coupe + barbe",35,"1 h 15"],["Rasage traditionnel",28,"45 min"],["Soin visage",20,"30 min"]];
+document.getElementById('list').innerHTML=P.map(p=>'<div class="row"><span>'+p[0]+'<br><small>'+p[2]+'</small></span><b>'+p[1]+' €</b></div>').join('');
+let step=0,sel={};
+function start(){document.getElementById('home').style.display='none';document.getElementById('resa').style.display='block';step=0;render();window.scrollTo(0,0)}
+function opts(items,key){return items.map(i=>'<button class="opt '+(sel[key]==i?'sel':'')+'" onclick="sel[\''+key+'\']=\''+i+'\';render()">'+i+'</button>').join('')}
+function render(){
+const t=document.getElementById('stepTitle'),b=document.getElementById('stepBody'),n=document.getElementById('next');
+n.style.display='block';n.textContent='Continuer';
+if(step==0){t.textContent='1. Choisissez votre prestation';b.innerHTML=opts(P.map(p=>p[0]+' — '+p[1]+' €'),'presta')}
+if(step==1){t.textContent='2. Choisissez le jour';let d=[];for(let i=1;d.length<6;i++){let x=new Date();x.setDate(x.getDate()+i);if(x.getDay()!=1)d.push(x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}b.innerHTML=opts(d,'jour')}
+if(step==2){t.textContent="3. Choisissez l'heure";b.innerHTML=opts(['10h00','11h00','12h00','14h00','15h00','16h00','17h00','18h00'],'heure')}
+if(step==3){t.textContent='4. Vos coordonnées';b.innerHTML='<input id="prenom" placeholder="Prénom"><input id="nom" placeholder="Nom"><input id="tel" placeholder="Téléphone" inputmode="tel">'}
+if(step==4){t.textContent='5. Récapitulatif';b.innerHTML='<p>'+sel.presta+'<br>'+sel.jour+' à '+sel.heure+'<br>'+sel.prenom+' '+sel.nom+'<br>'+sel.tel+'</p>';n.textContent='Confirmer la réservation'}
+if(step==5){t.textContent='Réservation confirmée';b.innerHTML='<p style="font-size:19px">Votre réservation a bien été prise en charge.</p><p>'+sel.presta+'<br>'+sel.jour+' à '+sel.heure+'</p>';n.style.display='none'}
+}
+document.getElementById('next').onclick=function(){
+if(step==3){sel.prenom=document.getElementById('prenom').value;sel.nom=document.getElementById('nom').value;sel.tel=document.getElementById('tel').value;if(!sel.prenom||!sel.nom||!sel.tel)return alert('Remplissez tous les champs')}
+if(step==0&&!sel.presta)return alert('Choisissez une prestation');
+if(step==1&&!sel.jour)return alert('Choisissez un jour');
+if(step==2&&!sel.heure)return alert('Choisissez une heure');
+step++;render();window.scrollTo(0,0)};
+document.getElementById('back').onclick=function(){
+if(step==0){document.getElementById('resa').style.display='none';document.getElementById('home').style.display='block'}
+else{step--;render()}};
+</script>
+</body>
+</html>
