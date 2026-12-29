@@ -96,6 +96,7 @@ footer{padding:70px 26px 150px;text-align:center;letter-spacing:.4em;font-size:1
 <button class="btn" onclick="start()">Réserver</button>
 </div>
 <script>
+const CLE="0c96c3f2-b7b1-4a3e-9800-5d5a79c226e4";
 const P=[["Coupe signature",25,"45 min"],["Dégradé américain",22,"40 min"],["Taille de barbe",15,"30 min"],["Coupe et barbe",35,"1 h 15"],["Rasage traditionnel",28,"45 min"],["Soin du visage",20,"30 min"]];
 document.getElementById('list').innerHTML=P.map((p,i)=>'<div class="row" onclick="start('+i+')"><div><h3>'+p[0]+'</h3><p>'+p[2]+'</p></div><div class="price">'+p[1]+' €</div></div>').join('');
 let step=0,sel={};
@@ -103,15 +104,26 @@ function start(i){if(i!==undefined)sel.presta=P[i][0]+' — '+P[i][1]+' €';doc
 function opts(items,key){return items.map(i=>'<button class="opt '+(sel[key]==i?'sel':'')+'" onclick="sel[\''+key+'\']=\''+i+'\';render()">'+i+'</button>').join('')}
 function render(){
 const t=document.getElementById('stepTitle'),b=document.getElementById('stepBody'),n=document.getElementById('next');
-n.style.display='block';n.textContent='Continuer';
+n.style.display='block';n.textContent='Continuer';n.disabled=false;
 if(step==0){t.textContent='Votre prestation';b.innerHTML=opts(P.map(p=>p[0]+' — '+p[1]+' €'),'presta')}
 if(step==1){t.textContent='Le jour';let d=[];for(let i=1;d.length<6;i++){let x=new Date();x.setDate(x.getDate()+i);if(x.getDay()!=1)d.push(x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}b.innerHTML=opts(d,'jour')}
 if(step==2){t.textContent="L'heure";b.innerHTML=opts(['10h00','11h00','12h00','14h00','15h00','16h00','17h00','18h00'],'heure')}
 if(step==3){t.textContent='Vos coordonnées';b.innerHTML='<input id="prenom" placeholder="Prénom"><input id="nom" placeholder="Nom"><input id="tel" placeholder="Téléphone" inputmode="tel">'}
-if(step==4){t.textContent='Récapitulatif';b.innerHTML='<p style="font-family:Didot,Georgia,serif;font-size:22px;line-height:1.6">'+sel.presta+'<br>'+sel.jour+' à '+sel.heure+'<br>'+sel.prenom+' '+sel.nom+'</p>';n.textContent='Confirmer'}
+if(step==4){t.textContent='Récapitulatif';b.innerHTML='<p style="font-family:Didot,Georgia,serif;font-size:22px;line-height:1.6">'+sel.presta+'<br>'+sel.jour+' à '+sel.heure+'<br>'+sel.prenom+' '+sel.nom+'<br>'+sel.tel+'</p>';n.textContent='Confirmer la réservation'}
 if(step==5){t.textContent='Merci.';b.innerHTML='<p style="font-family:Didot,Georgia,serif;font-size:22px;line-height:1.6">Votre réservation a bien été prise en charge.<br>'+sel.presta+'<br>'+sel.jour+' à '+sel.heure+'</p>';n.style.display='none'}
 }
+async function envoyer(){
+const n=document.getElementById('next');
+n.textContent='Envoi en cours...';n.disabled=true;
+try{
+const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:CLE,subject:'Nouvelle réservation — NOIR ATELIER',from_name:'Site NOIR ATELIER',Prestation:sel.presta,Jour:sel.jour,Heure:sel.heure,Client:sel.prenom+' '+sel.nom,Telephone:sel.tel})});
+const j=await r.json();
+if(!j.success)throw new Error('echec');
+step=5;render();window.scrollTo(0,0);
+}catch(e){n.textContent='Confirmer la réservation';n.disabled=false;alert("L'envoi a échoué, vérifiez votre connexion et réessayez.")}
+}
 document.getElementById('next').onclick=function(){
+if(step==4){envoyer();return}
 if(step==3){sel.prenom=document.getElementById('prenom').value;sel.nom=document.getElementById('nom').value;sel.tel=document.getElementById('tel').value;if(!sel.prenom||!sel.nom||!sel.tel)return alert('Remplissez tous les champs')}
 if(step==0&&!sel.presta)return alert('Choisissez une prestation');
 if(step==1&&!sel.jour)return alert('Choisissez un jour');
